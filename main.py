@@ -1,34 +1,28 @@
-import asyncio
-import logging
+# main.py (Vercel uchun webhook versiyasi)
 import os
-from pathlib import Path
+from fastapi import FastAPI, Request
 from aiogram import Bot, Dispatcher
 from aiogram.fsm.storage.memory import MemoryStorage
-from dotenv import load_dotenv
+from aiogram.types import Update
 
 from handlers import router
 from database import init_db
 
-load_dotenv(Path(__file__).resolve().parent / ".env")
+# Vercel uchun majburiy: app obyekti
+app = FastAPI()
 
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
-)
-logger = logging.getLogger(__name__)
+BOT_TOKEN = os.getenv("BOT_TOKEN")
+bot = Bot(token=BOT_TOKEN)
+dp = Dispatcher(storage=MemoryStorage())
+dp.include_router(router)
 
-
-async def main():
+@app.on_event("startup")
+async def on_startup():
     await init_db()
-    logger.info("✅ Database initialized")
 
-    bot = Bot(token=os.getenv("BOT_TOKEN"))
-    dp = Dispatcher(storage=MemoryStorage())
-    dp.include_router(router)
-
-    logger.info("🚀 Bot starting...")
-    await dp.start_polling(bot, drop_pending_updates=True)
-
-
-if __name__ == "__main__":
-    asyncio.run(main())
+@app.post("/webhook")
+async def webhook(request: Request):
+    update_data = await request.json()
+    update = Update(**update_data)
+    await dp.feed_update(bot, update)
+    return {"ok": True}
