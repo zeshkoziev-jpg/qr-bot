@@ -15,7 +15,7 @@ bot = Bot(token=BOT_TOKEN)
 dp = Dispatcher(storage=MemoryStorage())
 dp.include_router(router)
 
-# Vercel aynan shu "app" obyektini qidiradi
+
 app = FastAPI()
 
 
