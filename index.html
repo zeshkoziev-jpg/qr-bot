@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QR Bot — @ziyovuddinQr_bot</title>
+<style>
+:root{
+  --emerald-1:#06251D;
+  --emerald-2:#0B4635;
+  --emerald-3:#087A50;
+  --emerald-4:#16A66A;
+  --emerald-5:#8BD9A9;
+  --emerald-6:#E4F7E9;
+  --header-h:74px;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+html{scroll-behavior:smooth}
+
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  background:linear-gradient(180deg,var(--emerald-1) 0%,var(--emerald-2) 100%);
+  background-attachment:fixed;
+  color:var(--emerald-6);
+  min-height:100vh;
+  overflow-x:hidden;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  padding-top:var(--header-h);
+}
+
+/* ===== SCROLL PROGRESS ===== */
+.scroll-progress{
+  position:fixed;
+  top:0;
+  left:0;
+  height:3px;
+  width:0;
+  background:linear-gradient(90deg,var(--emerald-4),var(--emerald-5));
+  z-index:1000;
+  transition:width .1s ease-out;
+  box-shadow:0 0 12px var(--emerald-4);
+  pointer-events:none;
+}
+
+/* ===== HEADER ===== */
+.header{
+  position:fixed;
+  top:0;
+  left:0;
+  right:0;
+  z-index:100;
+  background:rgba(6,37,29,.72);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  border-bottom:1px solid rgba(139,217,169,.15);
+  animation:headerSlideDown .6s ease forwards;
+}
+
+@keyframes headerSlideDown{
+  from{transform:translateY(-100%);opacity:0}
+  to{transform:translateY(0);opacity:1}
+}
+
+.header-inner{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  max-width:1120px;
+  margin:0 auto;
+  padding:14px 20px;
+}
+
+.logo{
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+  font-size:19px;
+  font-weight:900;
+  color:var(--emerald-6);
+  text-decoration:none;
+  letter-spacing:-.02em;
+  text-shadow:0 0 18px rgba(22,166,106,.55);
+  transition:transform .3s ease;
+}
+.logo:hover{transform:scale(1.05)}
+
+.header-right{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+.hamburger{
+  display:none;
+  width:44px;
+  height:44px;
+  border-radius:12px;
+  background:rgba(8,122,80,.3);
+  border:1px solid rgba(139,217,169,.4);
+  color:var(--emerald-6);
+  font-size:20px;
+  cursor:pointer;
+  font-family:inherit;
+  place-items:center;
+  transition:transform .3s ease, box-shadow .3s ease, background .3s ease;
+}
+.hamburger:hover{
+  transform:scale(1.05);
+  background:rgba(22,166,106,.35);
+  box-shadow:0 0 24px rgba(22,166,106,.6);
+}
+.hamburger:active{transform:scale(.95)}
+
+.mobile-menu{
+  position:fixed;
+  top:var(--header-h);
+  left:0;
+  right:0;
+  max-height:0;
+  overflow:hidden;
+  background:rgba(6,37,29,.97);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(139,217,169,.15);
+  transition:max-height .4s ease;
+  z-index:99;
+}
+.mobile-menu.open{max-height:320px}
+.mobile-menu a{
+  display:block;
+  padding:15px 24px;
+  color:var(--emerald-6);
+  text-decoration:none;
+  font-weight:700;
+  font-size:15px;
+  border-bottom:1px solid rgba(139,217,169,.09);
+  transition:background .3s ease, padding-left .3s ease, color .3s ease;
+}
+.mobile-menu a:hover{
+  background:rgba(22,166,106,.16);
+  padding-left:34px;
+  color:var(--emerald-5);
+}
+
+/* ===== BUTTONS ===== */
+.btn{
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  padding:15px 32px;
+  border-radius:999px;
+  font-size:15.5px;
+  font-weight:800;
+  text-decoration:none;
+  cursor:pointer;
+  border:none;
+  font-family:inherit;
+  white-space:nowrap;
+  overflow:hidden;
+  transition:transform .3s ease, box-shadow .3s ease, background .3s ease, border-color .3s ease;
+}
+
+.btn::after{
+  content:'';
+  position:absolute;
+  top:0;
+  left:-100%;
+  width:100%;
+  height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.38),transparent);
+  transition:left .55s ease;
+  pointer-events:none;
+}
+.btn:hover::after{left:100%}
+
+.btn-primary{
+  color:var(--emerald-1);
+  background:linear-gradient(120deg,var(--emerald-4),var(--emerald-5));
+  box-shadow:0 8px 28px rgba(22,166,106,.42);
+}
+.btn-primary:hover{
+  transform:scale(1.05);
+  box-shadow:0 0 44px rgba(22,166,106,.8), 0 12px 38px rgba(22,166,106,.55);
+}
+.btn-primary:active{transform:scale(.97)}
+
+.btn-outline{
+  color:var(--emerald-6);
+  background:rgba(8,122,80,.28);
+  border:1px solid rgba(139,217,169,.45);
+  backdrop-filter:blur(10px);
+}
+.btn-outline:hover{
+  transform:scale(1.05);
+  background:rgba(22,166,106,.35);
+  border-color:var(--emerald-4);
+  box-shadow:0 0 36px rgba(22,166,106,.55);
+}
+.btn-outline:active{transform:scale(.97)}
+
+.btn-sm{
+  padding:11px 22px;
+  font-size:14px;
+}
+
+/* ===== HERO ===== */
+.hero{
+  position:relative;
+  min-height:calc(100vh - var(--header-h));
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:70px 20px 60px;
+  overflow:hidden;
+}
+
+.hero::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:linear-gradient(120deg,var(--emerald-1),var(--emerald-2),var(--emerald-1),var(--emerald-2));
+  background-size:400% 400%;
+  animation:heroGradientMove 8s ease infinite alternate;
+  z-index:0;
+}
+
+@keyframes heroGradientMove{
+  0%{background-position:0% 50%}
+  100%{background-position:100% 50%}
+}
+
+.hero-glow{
+  position:absolute;
+  top:50%;
+  left:50%;
+  width:600px;
+  height:600px;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(22,166,106,.5) 0%,rgba(22,166,106,.2) 30%,transparent 68%);
+  filter:blur(24px);
+  transform:translate(-50%,-50%) scale(1);
+  animation:heroGlowPulse 4s ease-in-out infinite alternate;
+  z-index:0;
+  pointer-events:none;
+}
+
+@keyframes heroGlowPulse{
+  0%{transform:translate(-50%,-50%) scale(1);opacity:.55}
+  100%{transform:translate(-50%,-50%) scale(1.15);opacity:1}
+}
+
+.stars{
+  position:absolute;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  overflow:hidden;
+}
+.star{
+  position:absolute;
+  width:3px;
+  height:3px;
+  border-radius:50%;
+  background:var(--emerald-5);
+  box-shadow:0 0 6px var(--emerald-4);
+  animation:twinkle 2.6s ease-in-out infinite;
+}
+@keyframes twinkle{
+  0%,100%{opacity:.2;transform:scale(1)}
+  50%{opacity:1;transform:scale(1.6)}
+}
+
+.hero-inner{
+  position:relative;
+  z-index:1;
+  max-width:900px;
+  margin:0 auto;
+}
+
+.hero-qr-icon{
+  display:inline-grid;
+  grid-template-columns:repeat(7,10px);
+  gap:3px;
+  padding:14px;
+  background:rgba(6,37,29,.72);
+  border:2px solid var(--emerald-4);
+  border-radius:18px;
+  box-shadow:0 0 34px rgba(22,166,106,.6);
+  margin-bottom:26px;
+  animation:floatY 3s ease-in-out infinite;
+}
+@keyframes floatY{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-15px)}
+}
+.qr-cell{
+  width:10px;
+  height:10px;
+  border-radius:2px;
+  background:transparent;
+}
+.qr-cell.filled{
+  background:var(--emerald-5);
+  box-shadow:0 0 6px rgba(22,166,106,.85);
+}
+
+.hero-title{
+  font-size:clamp(34px,7vw,70px);
+  font-weight:900;
+  letter-spacing:-.04em;
+  line-height:1.08;
+  color:var(--emerald-6);
+  text-shadow:0 8px 44px rgba(22,166,106,.45);
+  opacity:0;
+  transform:translateY(40px);
+  animation:heroFadeUp .8s ease-out forwards;
+}
+.hero-title-1{animation-delay:0s}
+.hero-title-2{animation-delay:0s}
+
+@keyframes heroFadeUp{
+  to{opacity:1;transform:translateY(0)}
+}
+
+.grad{
+  background:linear-gradient(90deg,var(--emerald-4),var(--emerald-5),var(--emerald-4));
+  background-size:200% 100%;
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+  animation:gradientMove 3s linear infinite;
+}
+@keyframes gradientMove{
+  0%{background-position:0% 50%}
+  100%{background-position:200% 50%}
+}
+
+.hero-text{
+  max-width:650px;
+  margin:22px auto 34px;
+  font-size:clamp(15px,2vw,19px);
+  color:var(--emerald-5);
+  font-weight:600;
+  opacity:0;
+  transform:translateY(40px);
+  animation:heroFadeUp .8s ease-out .2s forwards;
+}
+
+.hero-buttons{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:14px;
+  opacity:0;
+  transform:translateY(40px);
+  animation:heroFadeUp .8s ease-out .4s forwards;
+}
+
+/* ===== SECTION ===== */
+.section{
+  padding:76px 0;
+  position:relative;
+}
+
+.wrap{
+  max-width:1120px;
+  margin:0 auto;
+  padding:0 20px;
+}
+
+.section-title{
+  font-size:clamp(26px,4.2vw,40px);
+  font-weight:900;
+  letter-spacing:-.025em;
+  text-align:center;
+  margin-bottom:12px;
+  color:var(--emerald-6);
+  text-shadow:0 0 28px rgba(22,166,106,.45);
+}
+
+.section-sub{
+  text-align:center;
+  color:var(--emerald-5);
+  font-size:15px;
+  font-weight:600;
+  margin-bottom:40px;
+}
+
+/* ===== REVEAL ===== */
+.reveal{
+  opacity:0;
+  transform:translateY(50px);
+  transition:opacity .7s ease-out, transform .7s ease-out;
+}
+.reveal.in{
+  opacity:1;
+  transform:translateY(0);
+}
+
+/* ===== CARDS ===== */
+.card{
+  background:rgba(11,70,53,.58);
+  border:1px solid rgba(139,217,169,.22);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  border-radius:24px;
+  box-shadow:0 18px 46px rgba(6,37,29,.48), inset 0 1px 0 rgba(228,247,233,.08);
+  transition:opacity .7s ease-out, transform .7s ease-out, translate .3s ease, box-shadow .3s ease, border-color .3s ease;
+}
+.card:hover{
+  translate:0 -8px;
+  border-color:var(--emerald-4);
+  box-shadow:0 28px 68px rgba(6,37,29,.62), 0 0 42px rgba(22,166,106,.35);
+}
+
+/* ===== FREE CARDS ===== */
+.cards-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:20px;
+}
+
+.feature-card{
+  padding:28px 22px;
+  text-align:center;
+}
+.feature-emoji{
+  font-size:38px;
+  display:block;
+  margin-bottom:14px;
+  filter:drop-shadow(0 0 14px rgba(22,166,106,.55));
+}
+.feature-card h3{
+  font-size:18px;
+  font-weight:800;
+  margin-bottom:8px;
+  color:var(--emerald-6);
+}
+.feature-card p{
+  font-size:14.5px;
+  color:var(--emerald-5);
+}
+
+/* ===== TABS ===== */
+.tabs{
+  display:flex;
+  justify-content:center;
+  gap:12px;
+  margin-bottom:34px;
+  flex-wrap:wrap;
+}
+
+.tab{
+  font-family:inherit;
+  font-size:15px;
+  font-weight:800;
+  padding:13px 28px;
+  border-radius:999px;
+  cursor:pointer;
+  color:var(--emerald-5);
+  background:rgba(8,122,80,.22);
+  border:1px solid rgba(139,217,169,.28);
+  opacity:.65;
+  transition:transform .3s ease, box-shadow .3s ease, background .3s ease, color .3s ease, border-color .3s ease, opacity .3s ease;
+}
+.tab:hover{
+  transform:scale(1.05);
+  opacity:1;
+  box-shadow:0 0 28px rgba(22,166,106,.45);
+}
+.tab.active{
+  opacity:1;
+  background:linear-gradient(120deg,var(--emerald-4),var(--emerald-5));
+  color:var(--emerald-1);
+  border-color:transparent;
+  box-shadow:0 0 34px rgba(22,166,106,.7);
+}
+
+/* ===== QR GRID ===== */
+.qr-grid{
+  display:none;
+  grid-template-columns:repeat(3,1fr);
+  gap:20px;
+  opacity:0;
+  transform:translateY(14px);
+}
+.qr-grid.active{
+  display:grid;
+  animation:gridFadeIn .4s ease forwards;
+}
+@keyframes gridFadeIn{
+  from{opacity:0;transform:translateY(14px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+.qr-card{
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+}
+
+.qr-thumb{
+  position:relative;
+  aspect-ratio:4/3;
+  width:100%;
+  overflow:hidden;
+  display:grid;
+  place-items:center;
+}
+.qr-thumb img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+  transition:transform .4s ease;
+}
+.qr-card:hover .qr-thumb img{
+  transform:scale(1.05);
+}
+
+.qr-info{
+  padding:18px 18px 20px;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+.qr-name{
+  font-size:16px;
+  font-weight:800;
+  color:var(--emerald-6);
+}
+.qr-color{
+  font-size:13px;
+  font-weight:600;
+  color:var(--emerald-5);
+}
+
+/* ===== STEPS ===== */
+.steps-grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:18px;
+}
+.step-card{
+  padding:26px 18px;
+  text-align:center;
+}
+.step-emoji{
+  font-size:32px;
+  display:block;
+  margin-bottom:12px;
+  filter:drop-shadow(0 0 12px rgba(22,166,106,.55));
+}
+.step-text{
+  font-size:15px;
+  font-weight:800;
+  color:var(--emerald-6);
+}
+
+/* ===== PRICING ===== */
+.pricing-grid{
+  display:grid;
+  grid-template-columns:1fr 1.12fr;
+  gap:22px;
+  align-items:stretch;
+  max-width:900px;
+  margin:0 auto;
+}
+
+.price-card{
+  padding:34px 28px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+  position:relative;
+}
+
+.price-card.featured{
+  background:linear-gradient(160deg,rgba(22,166,106,.36),rgba(11,70,53,.85));
+  border:2px solid var(--emerald-4);
+  box-shadow:0 24px 66px rgba(6,37,29,.65), 0 0 46px rgba(22,166,106,.5);
+}
+.price-card.featured:hover{
+  box-shadow:0 28px 74px rgba(6,37,29,.72), 0 0 62px rgba(139,217,169,.65);
+}
+
+.badge-hot{
+  position:absolute;
+  top:-15px;
+  left:50%;
+  transform:translateX(-50%);
+  padding:6px 18px;
+  border-radius:999px;
+  background:linear-gradient(120deg,var(--emerald-4),var(--emerald-5));
+  color:var(--emerald-1);
+  font-size:12.5px;
+  font-weight:900;
+  letter-spacing:.03em;
+  box-shadow:0 0 26px rgba(22,166,106,.8);
+  white-space:nowrap;
+}
+
+.price-title{
+  font-size:20px;
+  font-weight:900;
+  margin-bottom:18px;
+  color:var(--emerald-6);
+}
+
+.price-list{
+  list-style:none;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  width:100%;
+}
+.price-list li{
+  font-size:14.5px;
+  color:var(--emerald-5);
+  padding:10px 14px;
+  border-radius:14px;
+  background:rgba(6,37,29,.42);
+  border:1px solid rgba(139,217,169,.16);
+  font-weight:600;
+}
+.price-card.featured .price-list li{
+  color:var(--emerald-6);
+  background:rgba(6,37,29,.55);
+  border-color:rgba(139,217,169,.34);
+}
+
+/* ===== CTA ===== */
+.cta-section{
+  text-align:center;
+  padding:86px 20px 96px;
+}
+.cta-section h2{
+  font-size:clamp(30px,5.4vw,50px);
+  font-weight:900;
+  letter-spacing:-.03em;
+  margin-bottom:14px;
+  color:var(--emerald-6);
+  text-shadow:0 0 36px rgba(22,166,106,.55);
+}
+.cta-section p{
+  font-size:clamp(15px,2vw,19px);
+  color:var(--emerald-5);
+  font-weight:600;
+  margin-bottom:32px;
+}
+.cta-btn{
+  padding:18px 42px;
+  font-size:17px;
+}
+
+/* ===== FOOTER ===== */
+.footer{
+  text-align:center;
+  padding:28px 20px 46px;
+  border-top:1px solid rgba(139,217,169,.16);
+  background:rgba(6,37,29,.45);
+}
+.footer-title{
+  font-size:15.5px;
+  font-weight:800;
+  color:var(--emerald-6);
+  margin-bottom:6px;
+}
+.footer-note{
+  font-size:13.5px;
+  color:var(--emerald-5);
+  font-weight:600;
+}
+
+/* ===== BACK TO TOP ===== */
+.back-to-top{
+  position:fixed;
+  bottom:24px;
+  right:24px;
+  width:54px;
+  height:54px;
+  border-radius:50%;
+  background:linear-gradient(140deg,var(--emerald-4),var(--emerald-5));
+  color:var(--emerald-1);
+  font-size:22px;
+  border:none;
+  cursor:pointer;
+  box-shadow:0 10px 32px rgba(22,166,106,.55);
+  opacity:0;
+  visibility:hidden;
+  transform:translateY(20px);
+  transition:opacity .35s ease, transform .35s ease, visibility .35s ease, box-shadow .3s ease;
+  z-index:90;
+  font-family:inherit;
+  display:grid;
+  place-items:center;
+}
+.back-to-top.show{
+  opacity:1;
+  visibility:visible;
+  transform:translateY(0);
+}
+.back-to-top:hover{
+  transform:translateY(-4px) scale(1.08);
+  box-shadow:0 0 44px rgba(139,217,169,.85);
+}
+.back-to-top:active{transform:scale(.94)}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width:900px){
+  .cards-grid,
+  .qr-grid{grid-template-columns:repeat(2,1fr)}
+  .steps-grid{grid-template-columns:repeat(2,1fr)}
+  .pricing-grid{grid-template-columns:1fr}
+  .price-card.featured{transform:none}
+}
+
+@media (max-width:720px){
+  :root{--header-h:66px}
+  .header-cta{display:none}
+  .hamburger{display:grid}
+  .section{padding:58px 0}
+  .hero{padding:50px 16px 50px;min-height:auto}
+  .hero-glow{width:420px;height:420px}
+  .hero-qr-icon{
+    grid-template-columns:repeat(7,8px);
+    padding:12px;
+  }
+  .qr-cell{width:8px;height:8px}
+  .cards-grid,
+  .qr-grid,
+  .steps-grid{grid-template-columns:1fr}
+  .hero-buttons{flex-direction:column;width:100%;max-width:320px;margin:0 auto}
+  .hero-buttons .btn{width:100%}
+  .cta-btn{width:100%;max-width:320px}
+  .tabs{gap:8px}
+  .tab{padding:12px 20px;font-size:14px}
+  .back-to-top{width:48px;height:48px;font-size:20px;bottom:18px;right:18px}
+}
+
+@media (max-width:400px){
+  .hero-title{font-size:30px}
+  .section-title{font-size:24px}
+}
+</style>
+</head>
+<body>
+
+<div class="scroll-progress" id="scrollProgress"></div>
+
+<!-- ===== HEADER ===== -->
+<header class="header" id="header">
+  <div class="header-inner">
+    <a href="#top" class="logo">🟢 QR Bot</a>
+    <div class="header-right">
+      <a href="https://t.me/ziyovuddinQr_bot" target="_blank" rel="noopener" class="btn btn-primary btn-sm header-cta">🤖 Botga kirish</a>
+      <button class="hamburger" id="hamburger" aria-label="Menyu" aria-expanded="false">☰</button>
+    </div>
+  </div>
+  <nav class="mobile-menu" id="mobileMenu">
+    <a href="https://t.me/ziyovuddinQr_bot" target="_blank" rel="noopener">🤖 Botga kirish</a>
+    <a href="#designs">💎 Dizaynlarni ko'rish</a>
+    <a href="#pricing">💰 Narxlar</a>
+  </nav>
+</header>
+
+<!-- ===== HERO ===== -->
+<section class="hero" id="top">
+  <div class="hero-glow"></div>
+  <div class="stars" id="stars"></div>
+  <div class="hero-inner">
+    <div class="hero-qr-icon" id="heroQr"></div>
+    <h1 class="hero-title hero-title-1">QR koding zerikarlimi? 🥱</h1>
+    <h1 class="hero-title hero-title-2">Uni <span class="grad">san'atga aylantir ✨</span></h1>
+    <p class="hero-text">🔗 Link yubor, 🎨 rang tanla, ⚡ 1 soniyada QR tayyor!</p>
+    <div class="hero-buttons">
+      <a href="https://t.me/ziyovuddinQr_bot" target="_blank" rel="noopener" class="btn btn-primary">🚀 Bepul QR yasash</a>
+      <a href="#designs" class="btn btn-outline" id="scrollToDesigns">💎 Dizaynlarni ko'rish</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== BEPUL QR ===== -->
+<section class="section" id="free">
+  <div class="wrap">
+    <h2 class="section-title reveal">🆓 Bepul QR yasash</h2>
+    <p class="section-sub reveal">3 ta oddiy qadam — va QR tayyor</p>
+    <div class="cards-grid stagger-grid">
+      <div class="card feature-card reveal">
+        <span class="feature-emoji">🔗</span>
+        <h3>Link yubor</h3>
+        <p>Telegram, Instagram, sayt, istalgan link</p>
+      </div>
+      <div class="card feature-card reveal">
+        <span class="feature-emoji">🎨</span>
+        <h3>Rang tanla</h3>
+        <p>Qora, ko'k, yashil, qizil, binafsha</p>
+      </div>
+      <div class="card feature-card reveal">
+        <span class="feature-emoji">⚡</span>
+        <h3>1 soniyada tayyor</h3>
+        <p>Kutish yo'q, darhol olasan</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== DIZAYNLI QR ===== -->
+<section class="section" id="designs">
+  <div class="wrap">
+    <h2 class="section-title reveal">💎 Dizaynli QR lar</h2>
+    <p class="section-sub reveal">Atigi 5 000 so'm 💰</p>
+
+    <div class="tabs reveal">
+      <button class="tab active" data-tab="3d">🧊 3D Dizayn</button>
+      <button class="tab" data-tab="2d">🎨 2D Dizayn</button>
+    </div>
+
+    <div class="qr-grid active stagger-grid" data-grid="3d">
+      <div class="card qr-card reveal">
+        <div class="qr-thumb" style="background:#2F4A26;">
+          <img src="./templates/elven_treetop.png" alt="Elven Treetop Tavern" loading="lazy">
+        </div>
+        <div class="qr-info">
+          <div class="qr-name">Elven Treetop Tavern</div>
+          <div class="qr-color">to'q yashil #2F4A26</div>
+        </div>
+      </div>
+      <div class="card qr-card reveal">
+        <div class="qr-thumb" style="background:#5A4A3A;">
+          <img src="./templates/botanical_maze.png" alt="Botanical Stone Maze" loading="lazy">
+        </div>
+        <div class="qr-info">
+          <div class="qr-name">Botanical Stone Maze</div>
+          <div class="qr-color">to'q jigarrang #5A4A3A</div>
+        </div>
+      </div>
+      <div class="card qr-card reveal">
+        <div class="qr-thumb" style="background:#7A2A4A;">
+          <img src="./templates/flower_castle.png" alt="Flower Castle" loading="lazy">
+        </div>
+        <div class="qr-info">
+          <div class="qr-name">Flower Castle</div>
+          <div class="qr-color">to'q pushti #7A2A4A</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="qr-grid stagger-grid" data-grid="2d">
+      <div class="card qr-card reveal">
+        <div class="qr-thumb" style="background:#122A5E;">
+          <img src="./templates/celestial_map.png" alt="Celestial Map" loading="lazy">
+        </div>
+        <div class="qr-info">
+          <div class="qr-name">Celestial Map</div>
+          <div class="qr-color">to'q ko'k #122A5E</div>
+        </div>
+      </div>
+      <div class="card qr-card reveal">
+        <div class="qr-thumb" style="background:#6B4A1F;">
+          <img src="./templates/clocks_city.png" alt="Clocks and Cityscapes" loading="lazy">
+        </div>
+        <div class="qr-info">
+          <div class="qr-name">Clocks and Cityscapes</div>
+          <div class="qr-color">jigarrang-oltin #6B4A1F</div>
+        </div>
+      </div>
+      <div class="card qr-card reveal">
+        <div class="qr-thumb" style="background:#8A5A2A;">
+          <img src="./templates/desert_town.png" alt="Desert Town" loading="lazy">
+        </div>
+        <div class="qr-info">
+          <div class="qr-name">Desert Town</div>
+          <div class="qr-color">to'q qum #8A5A2A</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== QANDAY ISHLAYDI ===== -->
+<section class="section" id="how">
+  <div class="wrap">
+    <h2 class="section-title reveal">Qanday ishlaydi? 🤔</h2>
+    <p class="section-sub reveal">4 ta qadam — juda oson</p>
+    <div class="steps-grid stagger-grid">
+      <div class="card step-card reveal">
+        <span class="step-emoji">1️⃣</span>
+        <div class="step-text">Link yubor</div>
+      </div>
+      <div class="card step-card reveal">
+        <span class="step-emoji">2️⃣</span>
+        <div class="step-text">Rang va fon tanla</div>
+      </div>
+      <div class="card step-card reveal">
+        <span class="step-emoji">3️⃣</span>
+        <div class="step-text">Bepul QR ol ✅</div>
+      </div>
+      <div class="card step-card reveal">
+        <span class="step-emoji">4️⃣</span>
+        <div class="step-text">Xohlasang dizaynli qil 💎</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== NARX ===== -->
+<section class="section" id="pricing">
+  <div class="wrap">
+    <h2 class="section-title reveal">Narxlar 💰</h2>
+    <p class="section-sub reveal">O'zingizga mosini tanlang</p>
+    <div class="pricing-grid">
+      <div class="card price-card reveal">
+        <div class="price-title">🆓 BEPUL</div>
+        <ul class="price-list">
+          <li>Oddiy QR</li>
+          <li>Rang tanlash</li>
+          <li>Fon tanlash</li>
+        </ul>
+      </div>
+      <div class="card price-card featured reveal">
+        <div class="badge-hot">🔥 ENG ZO'R</div>
+        <div class="price-title">💎 5 000 SO'M</div>
+        <ul class="price-list">
+          <li>3D/2D dizayn</li>
+          <li>Shablon rangiga mos QR</li>
+          <li>Premium ko'rinish</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CTA ===== -->
+<section class="cta-section" id="cta">
+  <h2 class="reveal">🚀 Hozir sinab ko'r!</h2>
+  <p class="reveal">Bir choy puliga premium QR ol ☕💎</p>
+  <a href="https://t.me/ziyovuddinQr_bot" target="_blank" rel="noopener" class="btn btn-primary cta-btn reveal">🤖 @ziyovuddinQr_bot</a>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer class="footer">
+  <div class="footer-title">🟢 QR Bot - @ziyovuddinQr_bot</div>
+  <div class="footer-note">📌 Saqlab qo'y, kerak bo'ladi</div>
+</footer>
+
+<button class="back-to-top" id="backToTop" aria-label="Tepaga qaytish">⬆️</button>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ===== 1. STARS ===== */
+  var starsBox = document.getElementById("stars");
+  if (starsBox) {
+    for (var i = 0; i < 32; i++) {
+      var s = document.createElement("span");
+      s.className = "star";
+      s.style.left = (Math.random() * 100) + "%";
+      s.style.top = (Math.random() * 100) + "%";
+      s.style.animationDelay = (Math.random() * 3).toFixed(2) + "s";
+      s.style.animationDuration = (2 + Math.random() * 2.2).toFixed(2) + "s";
+      starsBox.appendChild(s);
+    }
+  }
+
+  /* ===== 2. HERO QR ICON ===== */
+  var heroQr = document.getElementById("heroQr");
+  if (heroQr) {
+    var pattern = [
+      [1,1,1,0,1,1,1],
+      [1,0,1,0,0,0,1],
+      [1,1,1,0,1,0,1],
+      [0,0,0,1,0,0,0],
+      [1,1,0,1,0,1,1],
+      [1,0,0,0,1,0,1],
+      [1,1,1,0,1,1,1]
+    ];
+    pattern.forEach(function (row) {
+      row.forEach(function (cell) {
+        var div = document.createElement("div");
+        div.className = "qr-cell" + (cell ? " filled" : "");
+        heroQr.appendChild(div);
+      });
+    });
+  }
+
+  /* ===== 3. SCROLL PROGRESS + BACK TO TOP ===== */
+  var scrollProgress = document.getElementById("scrollProgress");
+  var backToTop = document.getElementById("backToTop");
+
+  function onScroll() {
+    var scrollTop = window.scrollY || window.pageYOffset;
+    var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    var pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+    if (scrollProgress) scrollProgress.style.width = pct + "%";
+
+    if (backToTop) {
+      if (scrollTop > 400) {
+        backToTop.classList.add("show");
+      } else {
+        backToTop.classList.remove("show");
+      }
+    }
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  if (backToTop) {
+    backToTop.addEventListener("click", function () {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
+
+  /* ===== 4. MOBILE MENU ===== */
+  var hamburger = document.getElementById("hamburger");
+  var mobileMenu = document.getElementById("mobileMenu");
+
+  if (hamburger && mobileMenu) {
+    hamburger.addEventListener("click", function () {
+      var isOpen = mobileMenu.classList.toggle("open");
+      hamburger.setAttribute("aria-expanded", isOpen ? "true" : "false");
+      hamburger.textContent = isOpen ? "✕" : "☰";
+    });
+
+    mobileMenu.querySelectorAll("a").forEach(function (a) {
+      a.addEventListener("click", function () {
+        mobileMenu.classList.remove("open");
+        hamburger.setAttribute("aria-expanded", "false");
+        hamburger.textContent = "☰";
+      });
+    });
+  }
+
+  /* ===== 5. TABS (3D / 2D) ===== */
+  var tabs = document.querySelectorAll(".tab");
+  var qrGrids = document.querySelectorAll(".qr-grid");
+
+  function revealStagger(grid, customDelay) {
+    var cards = grid.querySelectorAll(".qr-card");
+    cards.forEach(function (card, i) {
+      var d = (customDelay || 0.15) * i;
+      card.style.transitionDelay = d + "s";
+      card.style.opacity = "0";
+      card.style.transform = "translateY(40px)";
+      // Force reflow
+      void card.offsetWidth;
+      card.style.transition = "opacity .4s ease-out, transform .4s ease-out";
+      card.style.opacity = "1";
+      card.style.transform = "translateY(0)";
+      // Clear delay after animation
+      setTimeout(function () {
+        card.style.transitionDelay = "";
+      }, 400 + d * 1000 + 50);
+    });
+  }
+
+  tabs.forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      var target = tab.getAttribute("data-tab");
+
+      tabs.forEach(function (t) {
+        t.classList.toggle("active", t === tab);
+      });
+
+      qrGrids.forEach(function (g) {
+        g.classList.toggle("active", g.getAttribute("data-grid") === target);
+      });
+
+      if (target === "2d") {
+        var grid2d = document.querySelector('[data-grid="2d"]');
+        if (grid2d && !grid2d.dataset.revealed) {
+          requestAnimationFrame(function () {
+            requestAnimationFrame(function () {
+              revealStagger(grid2d, 0.12);
+              grid2d.dataset.revealed = "1";
+            });
+          });
+        }
+      }
+    });
+  });
+
+  /* ===== 6. SCROLL REVEAL (IntersectionObserver) ===== */
+  var staggerGrids = document.querySelectorAll(".stagger-grid");
+  staggerGrids.forEach(function (grid) {
+    var cards = grid.querySelectorAll(".reveal");
+    cards.forEach(function (card, i) {
+      card.dataset.staggerIdx = i;
+    });
+  });
+
+  var revealEls = document.querySelectorAll(".reveal");
+
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+
+        var el = entry.target;
+
+        // Skip 2D grid cards — they will be handled on tab switch
+        var parentGrid = el.closest(".qr-grid");
+        if (parentGrid && parentGrid.getAttribute("data-grid") === "2d") {
+          return;
+        }
+
+        // Stagger for grid cards
+        if (el.dataset.staggerIdx !== undefined) {
+          var idx = parseInt(el.dataset.staggerIdx, 10);
+          el.style.transitionDelay = (idx * 0.15) + "s";
+        }
+
+        el.classList.add("in");
+        io.unobserve(el);
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
+
+    revealEls.forEach(function (el) {
+      var parentGrid = el.closest(".qr-grid");
+      if (parentGrid && parentGrid.getAttribute("data-grid") === "2d") {
+        return; // 2D cards handled on tab switch
+      }
+      io.observe(el);
+    });
+  } else {
+    // Fallback — show everything
+    revealEls.forEach(function (el) {
+      el.classList.add("in");
+    });
+  }
+
+  /* ===== 7. SMOOTH SCROLL (internal anchors) ===== */
+  document.querySelectorAll('a[href^="#"]').forEach(function (link) {
+    link.addEventListener("click", function (e) {
+      var href = link.getAttribute("href");
+      if (!href || href === "#") return;
+      var target = document.querySelector(href);
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+  });
+
+})();
+</script>
+
+</body>
+</html>
