@@ -1,5 +1,7 @@
 import os
 import asyncio
+import tempfile
+TEMP_DIR = tempfile.gettempdir()
 from motion_qr import generate_motion_qr
 from aiogram import Router, F, Bot
 from aiogram.filters import Command

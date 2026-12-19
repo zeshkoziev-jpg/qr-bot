@@ -1,6 +1,7 @@
+import os
 import aiosqlite
 
-DB_PATH = "bot.db"
+DB_PATH = "/tmp/bot.db" if os.environ.get("VERCEL") else "bot.db"
 
 
 async def init_db():
@@ -49,7 +50,6 @@ async def update_payment(user_id: int, status: str):
 
 
 async def get_user(user_id: int):
-    """Qaytaradi: (user_id, username, link, design, payment_status, created_at)"""
     async with aiosqlite.connect(DB_PATH) as db:
         async with db.execute(
             "SELECT user_id, username, link, design, payment_status, created_at "
