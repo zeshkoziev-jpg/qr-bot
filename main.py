@@ -15,7 +15,6 @@ bot = Bot(token=BOT_TOKEN)
 dp = Dispatcher(storage=MemoryStorage())
 dp.include_router(router)
 
-
 app = FastAPI()
 
 
@@ -31,6 +30,12 @@ async def set_webhook(request: Request):
     await init_db()
     await bot.set_webhook(url)
     return {"ok": True, "webhook": url}
+
+
+@app.get("/getwebhookinfo")
+async def get_webhook_info():
+    info = await bot.get_webhook_info()
+    return info.model_dump()
 
 
 @app.post("/webhook")

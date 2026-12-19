@@ -66,7 +66,10 @@ def generate_motion_qr(
     duration: float = 2.0,
     out_size: int = 512,
 ) -> str:
-    os.makedirs(os.path.dirname(output_base), exist_ok=True)
+    parent_dir = os.path.dirname(output_base)
+    if parent_dir:
+        os.makedirs(parent_dir, exist_ok=True)
+
     static_path = f"{output_base}.static.png"
 
     qr_img = make_qr(link, color_hex, "white")

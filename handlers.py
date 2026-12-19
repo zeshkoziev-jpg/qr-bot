@@ -1,24 +1,25 @@
 import os
 import asyncio
 import tempfile
-TEMP_DIR = tempfile.gettempdir()
-from motion_qr import generate_motion_qr
 from aiogram import Router, F, Bot
 from aiogram.filters import Command
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
 from aiogram.types import Message, CallbackQuery, FSInputFile
+from aiogram.exceptions import TelegramBadRequest
 
 from keyboards import (
     start_keyboard, color_keyboard, bg_keyboard, upsell_keyboard,
     admin_receipt_keyboard, design_type_keyboard, template_select_keyboard
 )
 from qr_generator import TEMPLATES, make_qr, paste_2d, paste_3d
+from motion_qr import generate_motion_qr
 from database import save_link, update_payment, update_design, get_user
 
-from aiogram.exceptions import TelegramBadRequest
-
 router = Router()
+
+# Vercel/Linux uchun /tmp, Windows uchun Windows temp papkasi
+TEMP_DIR = tempfile.gettempdir()
 
 
 class Form(StatesGroup):
@@ -46,11 +47,16 @@ async def cmd_start(message: Message, state: FSMContext):
 
 @router.callback_query(F.data == "start_yes")
 async def start_yes(callback: CallbackQuery, state: FSMContext):
-    await callback.message.edit_text(
-        "Link yoki matnni yuboring:\nMasalan: https://t.me/..."
-    )
-    await state.set_state(Form.waiting_link)
     await callback.answer()
+    try:
+        await callback.message.edit_text(
+            "Link yoki matnni yuboring:\nMasalan: https://t.me/..."
+        )
+    except TelegramBadRequest:
+        await callback.message.answer(
+            "Link yoki matnni yuboring:\nMasalan: https://t.me/..."
+        )
+    await state.set_state(Form.waiting_link)
 
 
 # ============ Link ============
@@ -61,6 +67,7 @@ async def got_link(message: Message, state: FSMContext):
         await message.answer("Iltimos, matn yoki link yuboring.")
         return
     await state.update_data(link=text)
+    await save_link(message.from_user.id, message.from_user.username, text)
     await message.answer("QR kodning rangini tanlang:", reply_markup=color_keyboard())
     await state.set_state(Form.waiting_color)
 
@@ -68,45 +75,50 @@ async def got_link(message: Message, state: FSMContext):
 # ============ Rang ============
 @router.callback_query(F.data.startswith("color:"))
 async def got_color(callback: CallbackQuery, state: FSMContext):
-    await callback.answer()  # BIRINCHI!
-
+    await callback.answer()
     color = callback.data.split(":", 1)[1]
     await state.update_data(color=color)
     await state.set_state(Form.waiting_bg)
-
     try:
-        await callback.message.edit_text(
-            "Fon qanday bo'lsin?",
-            reply_markup=bg_keyboard()
-        )
+        await callback.message.edit_text("Fon qanday bo‘lsin?", reply_markup=bg_keyboard())
     except TelegramBadRequest:
-        pass
+        await callback.message.answer("Fon qanday bo‘lsin?", reply_markup=bg_keyboard())
 
 
 # ============ Fon + Bepul QR ============
 @router.callback_query(F.data.startswith("bg:"))
 async def got_bg(callback: CallbackQuery, state: FSMContext):
+    await callback.answer()
     bg = callback.data.split(":", 1)[1]
     data = await state.get_data()
     link = data.get("link")
     color = data.get("color")
 
+    if not link:
+        user = await get_user(callback.from_user.id)
+        link = user[2] if user else None
+
+    if not link:
+        await callback.message.answer("Link topilmadi. /start ni qaytadan bosing.")
+        await state.clear()
+        return
+
     if color == "#000000" and bg == "black":
         await callback.answer(
-            "Qora rang + qora fon = ko'rinmaydi! Boshqa kombinatsiya tanlang.",
+            "Qora rang + qora fon = ko‘rinmaydi! Boshqa kombinatsiya tanlang.",
             show_alert=True
         )
         return
 
-    await callback.message.edit_text("QR yasalyapti... ⏳")
-    await callback.answer()
+    try:
+        await callback.message.edit_text("QR yasalyapti... ⏳")
+    except TelegramBadRequest:
+        pass
 
+    qr_path = os.path.join(TEMP_DIR, f"qr_{callback.from_user.id}.png")
     try:
         qr_img = make_qr(link, color, bg)
-        os.makedirs("temp", exist_ok=True)
-        qr_path = f"temp/qr_{callback.from_user.id}.png"
         qr_img.save(qr_path)
-
         await callback.message.answer_photo(
             FSInputFile(qr_path),
             caption="Mana sizning QR kodingiz! ✅"
@@ -114,42 +126,49 @@ async def got_bg(callback: CallbackQuery, state: FSMContext):
     except Exception as e:
         await callback.message.answer(f"Xatolik yuz berdi: {e}")
         return
+    finally:
+        try:
+            os.remove(qr_path)
+        except Exception:
+            pass
 
     await callback.message.answer(
-        "Xohlaysizmi, shu QR ni bundan ham chiroyliroq, dizaynli qilib beraylik? 😍 "
-        "Faqat 5 000 so'm.",
+        "Xohlaysizmi, shu QR ni bundan ham chiroyliroq, dizaynli qilib beraylik? 😍 Faqat 5 000 so'm.",
         reply_markup=upsell_keyboard()
     )
-
-    await save_link(callback.from_user.id, callback.from_user.username, link)
-
-    try:
-        os.remove(qr_path)
-    except:
-        pass
 
 
 # ============ Upsell ============
 @router.callback_query(F.data == "upsell_no")
 async def upsell_no(callback: CallbackQuery, state: FSMContext):
-    await callback.message.edit_text(
-        "Rahmat! 🙏 Foydalanilganingiz uchun tashakkur!\n"
-        "Yana QR kerak bo'lsa /start ni bosing."
-    )
-    await state.clear()
     await callback.answer()
+    try:
+        await callback.message.edit_text(
+            "Rahmat! 🙏 Foydalanilganingiz uchun tashakkur!\n"
+            "Yana QR kerak bo‘lsa /start ni bosing."
+        )
+    except TelegramBadRequest:
+        await callback.message.answer(
+            "Rahmat! 🙏 Yana QR kerak bo‘lsa /start ni bosing."
+        )
+    await state.clear()
+
+
 @router.callback_query(F.data == "upsell_yes")
 async def upsell_yes(callback: CallbackQuery, state: FSMContext):
+    await callback.answer()
     card_number = os.getenv("CARD_NUMBER", "8600 XXXX XXXX XXXX")
     card_holder = os.getenv("CARD_HOLDER", "Ism Familiya")
-    await callback.message.edit_text(
+    text = (
         f"5 000 so'mni shu kartaga tashlang:\n"
         f"<code>{card_number}</code> — {card_holder}\n\n"
-        f"Keyin chekni rasm qilib shu yerga yuboring.",
-        parse_mode="HTML"
+        f"Keyin chekni rasm qilib shu yerga yuboring."
     )
+    try:
+        await callback.message.edit_text(text, parse_mode="HTML")
+    except TelegramBadRequest:
+        await callback.message.answer(text, parse_mode="HTML")
     await state.set_state(Form.waiting_receipt)
-    await callback.answer()
 
 
 # ============ Chek qabul qilish ============
@@ -194,6 +213,7 @@ async def admin_ok(callback: CallbackQuery, bot: Bot):
     if not _is_admin(callback.from_user.id):
         await callback.answer("Ruxsat yo'q!", show_alert=True)
         return
+    await callback.answer()
 
     user_id = int(callback.data.split(":", 1)[1])
     await update_payment(user_id, "paid")
@@ -202,7 +222,7 @@ async def admin_ok(callback: CallbackQuery, bot: Bot):
         await callback.message.edit_caption(
             caption=(callback.message.caption or "") + "\n\n✅ TASDIQLANDI"
         )
-    except:
+    except TelegramBadRequest:
         pass
 
     try:
@@ -214,14 +234,13 @@ async def admin_ok(callback: CallbackQuery, bot: Bot):
     except Exception as e:
         await callback.answer(f"Foydalanuvchiga xabar yuborib bo'lmadi: {e}", show_alert=True)
 
-    await callback.answer("Tasdiqlandi")
-
 
 @router.callback_query(F.data.startswith("admin_no:"))
 async def admin_no(callback: CallbackQuery, bot: Bot):
     if not _is_admin(callback.from_user.id):
         await callback.answer("Ruxsat yo'q!", show_alert=True)
         return
+    await callback.answer()
 
     user_id = int(callback.data.split(":", 1)[1])
     await update_payment(user_id, "rejected")
@@ -230,7 +249,7 @@ async def admin_no(callback: CallbackQuery, bot: Bot):
         await callback.message.edit_caption(
             caption=(callback.message.caption or "") + "\n\n❌ RAD ETILDI"
         )
-    except:
+    except TelegramBadRequest:
         pass
 
     try:
@@ -238,15 +257,14 @@ async def admin_no(callback: CallbackQuery, bot: Bot):
             user_id,
             "To'lov tasdiqlanmadi. Iltimos qayta urinib ko'ring."
         )
-    except:
+    except Exception:
         pass
-
-    await callback.answer("Rad etildi")
 
 
 # ============ Dizayn turi tanlash ============
 @router.callback_query(F.data.startswith("design_type:"))
 async def design_type(callback: CallbackQuery):
+    await callback.answer()
     dt = callback.data.split(":", 1)[1]
 
     user = await get_user(callback.from_user.id)
@@ -255,8 +273,11 @@ async def design_type(callback: CallbackQuery):
         return
 
     title = "🧊 3D dizaynlar:" if dt == "3D" else "🎨 2D dizaynlar:"
-    await callback.message.edit_text(title)
-    await callback.answer()
+    try:
+        await callback.message.edit_text(title)
+    except TelegramBadRequest:
+        await callback.message.answer(title)
+
     found = False
     for key, tpl in TEMPLATES.items():
         if tpl["category"] != dt:
@@ -276,7 +297,6 @@ async def design_type(callback: CallbackQuery):
         await callback.message.answer("Bu turdagi dizaynlar topilmadi.")
 
 
-# ============ Shablon tanlash → Dizaynli QR ============
 # ============ Shablon tanlash → Motion dizaynli QR ============
 @router.callback_query(F.data.startswith("template_select:"))
 async def template_select(callback: CallbackQuery):
@@ -305,11 +325,9 @@ async def template_select(callback: CallbackQuery):
         "⏳ Motion animatsiya tayyorlanmoqda (2–5 soniya)..."
     )
 
-    output_base = f"temp/motion_{callback.from_user.id}_{template_key}"
+    output_base = os.path.join(TEMP_DIR, f"motion_{callback.from_user.id}_{template_key}")
     anim_path = None
     try:
-        os.makedirs("temp", exist_ok=True)
-
         anim_path = await asyncio.to_thread(
             generate_motion_qr,
             tpl["file"],
@@ -336,7 +354,6 @@ async def template_select(callback: CallbackQuery):
                 caption=caption
             )
         except TelegramBadRequest:
-            # Agar animatsiya sifatida yuborilmasa — hujjat qilib yuboramiz
             await callback.message.answer_document(
                 FSInputFile(anim_path),
                 caption=caption
