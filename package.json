@@ -1,0 +1,8 @@
+{
+  "name": "qr-cod-bot",
+  "version": "1.0.0",
+  "description": "Telegram QR kod bot (Python + aiogram 3)",
+  "scripts": {
+    "start": "python main.py"
+  }
+}
