@@ -1,5 +1,4 @@
 import os
-import asyncio
 import tempfile
 from aiogram import Router, F, Bot
 from aiogram.filters import Command
@@ -13,12 +12,11 @@ from keyboards import (
     admin_receipt_keyboard, design_type_keyboard, template_select_keyboard
 )
 from qr_generator import TEMPLATES, make_qr, paste_2d, paste_3d
-from motion_qr import generate_motion_qr
 from database import save_link, update_payment, update_design, get_user
 
 router = Router()
 
-# Vercel/Linux uchun /tmp, Windows uchun Windows temp papkasi
+# Vercel'da faqat /tmp yoziladi
 TEMP_DIR = tempfile.gettempdir()
 
 
@@ -118,7 +116,8 @@ async def got_bg(callback: CallbackQuery, state: FSMContext):
     qr_path = os.path.join(TEMP_DIR, f"qr_{callback.from_user.id}.png")
     try:
         qr_img = make_qr(link, color, bg)
-        qr_img.save(qr_path)
+        qr_img.save(qr_path, "PNG")
+
         await callback.message.answer_photo(
             FSInputFile(qr_path),
             caption="Mana sizning QR kodingiz! ✅"
@@ -128,7 +127,8 @@ async def got_bg(callback: CallbackQuery, state: FSMContext):
         return
     finally:
         try:
-            os.remove(qr_path)
+            if os.path.exists(qr_path):
+                os.remove(qr_path)
         except Exception:
             pass
 
@@ -210,10 +210,10 @@ async def got_receipt_invalid(message: Message):
 # ============ Admin: Tasdiqlash / Rad etish ============
 @router.callback_query(F.data.startswith("admin_ok:"))
 async def admin_ok(callback: CallbackQuery, bot: Bot):
+    await callback.answer()
     if not _is_admin(callback.from_user.id):
         await callback.answer("Ruxsat yo'q!", show_alert=True)
         return
-    await callback.answer()
 
     user_id = int(callback.data.split(":", 1)[1])
     await update_payment(user_id, "paid")
@@ -237,10 +237,10 @@ async def admin_ok(callback: CallbackQuery, bot: Bot):
 
 @router.callback_query(F.data.startswith("admin_no:"))
 async def admin_no(callback: CallbackQuery, bot: Bot):
+    await callback.answer()
     if not _is_admin(callback.from_user.id):
         await callback.answer("Ruxsat yo'q!", show_alert=True)
         return
-    await callback.answer()
 
     user_id = int(callback.data.split(":", 1)[1])
     await update_payment(user_id, "rejected")
@@ -297,7 +297,7 @@ async def design_type(callback: CallbackQuery):
         await callback.message.answer("Bu turdagi dizaynlar topilmadi.")
 
 
-# ============ Shablon tanlash → Motion dizaynli QR ============
+# ============ Shablon tanlash → Tiniq statik dizaynli QR ============
 @router.callback_query(F.data.startswith("template_select:"))
 async def template_select(callback: CallbackQuery):
     user = await get_user(callback.from_user.id)
@@ -305,7 +305,7 @@ async def template_select(callback: CallbackQuery):
         await callback.answer("To'lov tasdiqlanmagan!", show_alert=True)
         return
 
-    await callback.answer("Motion animatsiya yasalyapti... ⏳")
+    await callback.answer("Dizayn yasalyapti... ⏳")
     template_key = callback.data.split(":", 1)[1]
 
     link = user[2]
@@ -316,61 +316,33 @@ async def template_select(callback: CallbackQuery):
 
     try:
         await callback.message.edit_caption(
-            caption=(callback.message.caption or "") + "\n\n⏳ Motion animatsiya tayyorlanmoqda..."
+            caption=(callback.message.caption or "") + "\n\n⏳ Dizayn yasalyapti..."
         )
     except TelegramBadRequest:
         pass
 
-    status_msg = await callback.message.answer(
-        "⏳ Motion animatsiya tayyorlanmoqda (2–5 soniya)..."
-    )
-
-    output_base = os.path.join(TEMP_DIR, f"motion_{callback.from_user.id}_{template_key}")
-    anim_path = None
+    output_path = os.path.join(TEMP_DIR, f"design_{callback.from_user.id}.png")
     try:
-        anim_path = await asyncio.to_thread(
-            generate_motion_qr,
-            tpl["file"],
-            link,
-            tpl["color"],
-            output_base,
-            tpl["category"],
-        )
+        qr_img = make_qr(link, tpl["color"], "white")
 
-        try:
-            await status_msg.delete()
-        except Exception:
-            pass
+        if tpl["category"] == "2D":
+            paste_2d(tpl["file"], qr_img, output_path)
+        else:
+            paste_3d(tpl["file"], qr_img, output_path)
 
-        caption = (
-            "Mana sizning motion dizaynli QR kodingiz! 🎉\n"
-            "QR markazda barqaror — skanerlash uchun qulay.\n"
-            "Yana QR kerak bo'lsa /start ni bosing."
-        )
-
-        try:
-            await callback.message.answer_animation(
-                FSInputFile(anim_path),
-                caption=caption
+        await callback.message.answer_photo(
+            FSInputFile(output_path),
+            caption=(
+                "Mana sizning dizaynli QR kodingiz! 🎉\n"
+                "Foydalanilganingiz uchun rahmat! Yana QR kerak bo'lsa /start ni bosing."
             )
-        except TelegramBadRequest:
-            await callback.message.answer_document(
-                FSInputFile(anim_path),
-                caption=caption
-            )
-
+        )
         await update_design(callback.from_user.id, template_key)
-
     except Exception as e:
-        try:
-            await status_msg.delete()
-        except Exception:
-            pass
         await callback.message.answer(f"Xatolik yuz berdi: {e}")
     finally:
-        for p in [anim_path, f"{output_base}.static.png"]:
-            if p:
-                try:
-                    os.remove(p)
-                except Exception:
-                    pass
+        try:
+            if os.path.exists(output_path):
+                os.remove(output_path)
+        except Exception:
+            pass
